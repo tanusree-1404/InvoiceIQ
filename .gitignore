@@ -1,0 +1,10 @@
+.packages/
+.venv/
+__pycache__/
+*.sqlite*
+*.log
+dashboard.png
+*.tar
+*.png
+audit*.pdf
+invoiceiq-demo/

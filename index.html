@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InvoiceIQ | Accounts payable</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/ui.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M5.5 14.5L7.5 6.5" stroke="#102420" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M9.8 14.5L11.8 5.5" stroke="#102420" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M14.1 14.5L15.4 9.2" stroke="#102420" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>InvoiceIQ</span>
+      </div>
+      <nav aria-label="Primary">
+        <button id="invoices" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+          <span>Invoices</span>
+        </button>
+        <button id="orders">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+          <span>Purchase orders</span>
+        </button>
+        <button id="rules">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+          <span>Rules &amp; vendors</span>
+        </button>
+      </nav>
+      <div class="workspace-wrap">
+        <button id="workspaceBtn" class="workspace-btn" type="button" aria-expanded="false">
+          <span>Demo workspace</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <path d="M2.5 4.25L6 7.75L9.5 4.25H2.5Z"/>
+          </svg>
+        </button>
+        <div id="workspaceMenu" class="workspace-menu" hidden>
+          <div class="ws-meta">
+            <strong>Harbor Retail Pvt Ltd</strong>
+            <span>Accounts payable · INR</span>
+          </div>
+          <button type="button" id="refreshBtn">Refresh workspace</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <div class="breadcrumb">Harbor Retail Pvt Ltd <span>/</span> Accounts payable</div>
+        <h1>Invoice overview</h1>
+      </div>
+      <button id="new" class="primary">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="8" y1="3" x2="8" y2="13"/>
+          <line x1="3" y1="8" x2="13" y2="8"/>
+        </svg>
+        <span>New invoice</span>
+      </button>
+    </div>
+
+    <div id="metrics" class="metrics-grid"></div>
+    <div id="substats" class="substats"></div>
+
+    <section class="panel">
+      <div class="tools">
+        <h2>Processing history</h2>
+        <div class="tool-controls">
+          <label class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="search" placeholder="Search invoice, vendor or PO" aria-label="Search invoice, vendor or PO">
+          </label>
+          <select id="filter" aria-label="Decision filter">
+            <option>All decisions</option>
+            <option>Approved</option>
+            <option>Review</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Vendor</th>
+              <th>Purchase order</th>
+              <th>Amount</th>
+              <th>Decision</th>
+              <th>Reason</th>
+              <th>Processed</th>
+              <th class="col-chevron"></th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="samples-section">
+      <h2>Sample invoices</h2>
+      <p class="samples-sub">Select a PDF to start a new run.</p>
+      <div id="sampleCards" class="sample-grid"></div>
+    </section>
+
+    <p id="error" role="alert"></p>
+  </main>
+
+  <dialog id="upload">
+    <div class="dialog-head">
+      <h2>New invoice</h2>
+      <button class="close" aria-label="Close">×</button>
+    </div>
+    <div class="pad">
+      <label id="drop">
+        <input type="file" id="file" accept=".pdf,application/pdf">
+        <b id="fileName">Drop a PDF here or browse</b>
+        <span>Up to 10 MB · 8 pages</span>
+      </label>
+      <label class="field-label" for="sample">Or use a sample invoice</label>
+      <select id="sample"><option value="">Select a sample</option></select>
+      <p id="hint"></p>
+      <button class="primary full-width" id="start" disabled>Process invoice →</button>
+    </div>
+  </dialog>
+
+  <dialog id="detail" class="detail-dialog">
+    <div class="dialog-head">
+      <h2 id="heading">Processing invoice</h2>
+      <button class="close" aria-label="Close">×</button>
+    </div>
+    <div class="pad detail-pad" id="report" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="poList" class="wide-dialog">
+    <div class="dialog-head">
+      <h2>Purchase orders</h2>
+      <button class="close" aria-label="Close">×</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>PO</th>
+            <th>Vendor</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Tax</th>
+            <th>Budget incl. tax</th>
+            <th>Available</th>
+          </tr>
+        </thead>
+        <tbody id="poRows"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <dialog id="rulesModal" class="wide-dialog">
+    <div class="dialog-head">
+      <h2>Rules &amp; vendors</h2>
+      <button class="close" aria-label="Close">×</button>
+    </div>
+    <div class="pad rules-pad">
+      <div class="rules-grid">
+        <div>
+          <h3>Approved vendor directory</h3>
+          <div class="scroll rules-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Vendor</th><th>Status</th></tr>
+              </thead>
+              <tbody id="vendorRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Automated matching rules</h3>
+          <ul class="rule-list">
+            <li><strong>Required fields</strong><span>Invoice number, vendor, date, currency (INR), subtotal, tax, and total must be extracted cleanly.</span></li>
+            <li><strong>Vendor approval</strong><span>Only vendors marked Approved in the directory pass automatically.</span></li>
+            <li><strong>Duplicate protection</strong><span>Invoices matching a previously approved vendor, invoice ID, PO, and total are rejected.</span></li>
+            <li><strong>PO &amp; line-item match</strong><span>Item description, unit price, quantity, tax rate, and remaining PO balance must reconcile.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
